@@ -22,6 +22,8 @@ import Icon, { IconName } from './Icon';
 import RNFS from 'react-native-fs';
 import { WebView } from 'react-native-webview';
 import { pullToRefreshScript } from '../utils/pullToRefreshScript';
+import { SCREEN_BRIDGE_JS, SCREEN_BRIDGE_MESSAGE } from '../utils/santaRosaScreenBridge'; // Santa Rosa fork
+import KioskModule from '../utils/KioskModule'; // Santa Rosa fork
 import { MEDIA_GUARD_JS, MEDIA_PAUSE_JS, MEDIA_RESUME_JS } from '../utils/mediaGuard';
 // From src/, not lib/: Metro resolves react-native-webview to its src/ entry, and loading lib/ as
 // well registers the native view twice ("Tried to register two views with the same name RNCWebView").
@@ -91,7 +93,7 @@ export interface WebViewComponentRef {
 }
 
 // Page messages ignored from a dashboard tile kept loaded in the background.
-const HIDDEN_TILE_IGNORED_MESSAGES = ['SPEECH_SYNTH_SPEAK', 'SPEECH_SYNTH_CANCEL', 'PRINT_REQUEST'];
+const HIDDEN_TILE_IGNORED_MESSAGES = ['SPEECH_SYNTH_SPEAK', 'SPEECH_SYNTH_CANCEL', 'PRINT_REQUEST', SCREEN_BRIDGE_MESSAGE];
 
 // Only has to be unguessable to the page, which cannot observe this generator.
 const makePrinterNonce = (): string =>
@@ -1319,6 +1321,12 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
         // A dashboard tile kept loaded in the background must not reach what the tile on
         // screen shares: native TTS, or a print (which prints the page on screen).
         if (inactive && HIDDEN_TILE_IGNORED_MESSAGES.includes(data.type)) return;
+        if (data.type === SCREEN_BRIDGE_MESSAGE) {
+          // Santa Rosa fork: window.fully.turnScreenOff/On desde la página.
+          if (data.op === 'off') KioskModule.turnScreenOff().catch(() => {});
+          else if (data.op === 'on') KioskModule.turnScreenOn().catch(() => {});
+          return;
+        }
         if (data.type === 'FIVE_TAP_CLICK' && onUserInteraction) {
           onUserInteraction({ isTap: true, x: data.x, y: data.y });
         } else if (data.type === 'SPEECH_SYNTH_SPEAK') {
@@ -1691,7 +1699,7 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
         // too (our react-native-webview patch); main frame only without DOCUMENT_START_SCRIPT.
         // Only with the option on: the guard wraps play(), Audio, AudioContext and getUserMedia, which
         // a page should not see changed when nobody asked to pause its media.
-        injectedJavaScriptBeforeContentLoaded={mediaGuard ? (mediaPaused ? MEDIA_PAUSE_JS : MEDIA_GUARD_JS) : undefined}
+        injectedJavaScriptBeforeContentLoaded={SCREEN_BRIDGE_JS /* Santa Rosa fork */ + (mediaGuard ? (mediaPaused ? MEDIA_PAUSE_JS : MEDIA_GUARD_JS) : '')}
         injectedJavaScriptBeforeContentLoadedForMainFrameOnly={false}
         // Android ignores this (injection runs from onPageFinished), but the nonce rests on it.
         injectedJavaScriptForMainFrameOnly={true}

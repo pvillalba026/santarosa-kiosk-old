@@ -107,6 +107,9 @@ class ScreenSchedulerReceiver : BroadcastReceiver() {
                 Log.w(TAG, "Could not access activity for flags: ${e.message}")
             }
 
+            // Santa Rosa fork: la actividad puede no existir o estar detrás del inicio de Google TV.
+            SantaRosaForeground.bringToFront(context, "scheduled wake")
+
             // 3. Send event to JS via KioskModule's static method
             KioskModule.sendEventFromNative("onScheduledWake", null)
 

@@ -76,6 +76,9 @@ class ScreenStateReceiver(activity: Activity? = null) : BroadcastReceiver() {
                 isScreenOn = true
                 (activityRef.get() as? MainActivity)?.onScreenStateChanged(true) // #215
                 publishMqttStatus()
+
+                // Santa Rosa fork: en Google TV el inicio del sistema tapa la app al despertar.
+                SantaRosaForeground.bringToFront(context, "screen on")
             }
             Intent.ACTION_SCREEN_OFF -> {
                 Log.d(TAG, "Screen turned OFF")
