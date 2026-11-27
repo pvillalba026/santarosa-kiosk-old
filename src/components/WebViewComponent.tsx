@@ -1889,6 +1889,7 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
 
         mediaPlaybackRequiresUserAction={false}
         allowsInlineMediaPlayback={true}
+        webviewDebuggingEnabled={true} // Santa Rosa fork: inspeccionar el reproductor por adb
 
         // Kiosk mode: auto-grant camera/microphone permissions to web pages.
         // On Android this is handled by our RNCWebChromeClient patch (auto-grant in onPermissionRequest).

@@ -43,6 +43,8 @@
          Removed entirely in Play Store builds via src/playstore overlay (tools:node="remove"). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Santa Rosa fork: Android 14 pide este permiso para que ACQUIRE_CAUSES_WAKEUP prenda la pantalla -->
+    <uses-permission android:name="android.permission.TURN_SCREEN_ON" />
     <!-- navigator.vibrate() in web pages (#194): a normal permission, granted at install -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
@@ -346,6 +348,12 @@
         android:name=".ScreenSchedulerReceiver"
         android:enabled="true"
         android:exported="false" />
+
+      <!-- Santa Rosa fork: prueba de despertar por adb (DUMP lo tiene el shell, no las apps) -->
+      <receiver
+        android:name=".SantaRosaTestReceiver"
+        android:exported="true"
+        android:permission="android.permission.DUMP" />
 
       <!-- AccessibilityService pour injection clavier dans les apps externes
            Disabled in Play Store builds (-Pplaystore) to avoid BIND_ACCESSIBILITY_SERVICE policy violation -->

@@ -92,8 +92,10 @@ class KioskWatchdogService : Service() {
         }
 
         /** True when something in the app needs the process alive while backgrounded. */
-        private fun needsKeepAlive(context: Context): Boolean =
-            readFlag(context, "@kiosk_mqtt_enabled") || readFlag(context, "@cloud_enrolled")
+        // Santa Rosa fork: siempre. Sin un servicio en primer plano, Android 14 congela el
+        // proceso tras lockNow() y no llega SCREEN_ON, así que la app no vuelve al frente.
+        @Suppress("UNUSED_PARAMETER")
+        private fun needsKeepAlive(context: Context): Boolean = true
 
         /** #376: at most one restore this often, so a crash at start-up cannot become a loop. */
         internal const val RESTORE_MIN_INTERVAL_MS = 5 * 60_000L
